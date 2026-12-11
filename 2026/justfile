@@ -1,0 +1,30 @@
+run day part:
+  dotnet run -- {{day}} {{part}}
+
+repl:
+  dotnet fsi --use:repl.fsx
+
+new $day:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  [[ $day =~ ^[0-9]+$ ]] || { echo "Not a day number: $day" >&2; exit 1; }
+  file="Day$day.fs"
+  input="data/day$day/input.txt"
+  exists() { echo "Already exists: $1" >&2; exit 1; }
+  [[ ! -e $file ]] || exists "$file"
+  [[ ! -e $input ]] || exists "$input"
+  ! grep -q "\"$file\"" AOC2026.fsproj || exists "$file in AOC2026.fsproj"
+  ! grep -q "Day$day\.day" Program.fs || exists "Day$day.day in Program.fs"
+  cat > "$file" <<EOF
+  module Day$day
+
+  let parse lines = failwith "TODO"
+
+  let solve1 input = failwith "TODO"
+
+  let day = Day.make1 $day (parse >> solve1)
+  EOF
+  sed -i "/<Compile Include=\"Program.fs\"/i\    <Compile Include=\"$file\" />" AOC2026.fsproj
+  sed -i "/^  \] |> List.map/i\    Day$day.day" Program.fs
+  mkdir -p "data/day$day"
+  touch "$input"
