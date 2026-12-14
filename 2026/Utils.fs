@@ -17,3 +17,9 @@ module List =
         (Some [])
 
 let uncurry f (a, b) = f a b
+
+module Function =
+  let trace fn v =
+    let result = fn v
+    printfn "%A: %A" v result
+    result
