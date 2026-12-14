@@ -2,6 +2,7 @@ run day part:
   dotnet run -- {{day}} {{part}}
 
 repl:
+  [ -e .paket/load/main.group.fsx ] || dotnet paket generate-load-scripts
   dotnet fsi --use:repl.fsx
 
 new $day:

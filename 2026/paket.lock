@@ -1,7 +1,8 @@
+GENERATE-LOAD-SCRIPTS: ON
 STORAGE: NONE
 RESTRICTION: == net10.0
 NUGET
   remote: https://api.nuget.org/v3/index.json
-    Feather.ErrorHandling (2.3)
-      FSharp.Core (>= 10.0.100 < 11.0)
     FSharp.Core (10.1.405)
+    FSharpPlus (1.9.1)
+      FSharp.Core (>= 6.0.6)

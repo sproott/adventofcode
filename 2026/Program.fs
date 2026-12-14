@@ -1,6 +1,6 @@
 ﻿open Utils
 open System
-open Feather.ErrorHandling
+open FSharpPlus
 
 let lines file =
   if IO.File.Exists file then
@@ -12,24 +12,25 @@ let days =
   [
     Day1.day
     Day2.day
+    Day3.day
   ] |> List.map (fun day -> Day.number day, day) |> Map.ofList
 
 [<EntryPoint>]
 let main (argv: string array) : int =
-  let res = result {
+  let res = monad {
     let! day, part =
       match argv with
-        | [| day; part |] -> result {
+        | [| day; part |] -> monad {
             let! day =
               day
               |> Int32.tryParse
-              |> Result.ofOption (sprintf "Day: invalid number %s" day)
+              |> Option.toResultWith (sprintf "Day: invalid number %s" day)
 
             let! part =
               part
               |> Int32.tryParse
-              |> Result.ofOption (sprintf "Part: invalid number %s" part)
-              |> Result.bind (fun part -> Part.tryParse part |> Result.ofOption (sprintf "Part: invalid part %i" part))
+              |> Option.toResultWith (sprintf "Part: invalid number %s" part)
+              |> Result.bind (fun part -> Part.tryParse part |> Option.toResultWith (sprintf "Part: invalid part %i" part))
 
             return day, part
           }
@@ -37,11 +38,11 @@ let main (argv: string array) : int =
 
     let! solveDay =
       Map.tryFind day days
-      |> Result.ofOption (sprintf "Day: unknown day %i" day)
-      |> Result.bind (Day.solve part >> Result.ofOption (sprintf "Part: part %i not available" (Part.number part)))
+      |> Option.toResultWith (sprintf "Day: unknown day %i" day)
+      |> Result.bind (Day.solve part >> Option.toResultWith (sprintf "Part: part %i not available" (Part.number part)))
 
     let inputFile = sprintf "data/day%i/input.txt" day
-    let! inputLines = inputFile |> lines |> Result.ofOption (sprintf "Input file: %s not found" inputFile)
+    let! inputLines = inputFile |> lines |> Option.toResultWith (sprintf "Input file: %s not found" inputFile)
 
     inputLines |> solveDay |> printfn "%i"
 
