@@ -69,11 +69,11 @@ let rec permutations n xs =
         return! xs |> List.map (fun x -> x :: rest)
       }
 
-let solve1 =
-  permutations 3
-  >> map (fun keys -> steps keys 0)
-  >> distinct
-  >> sum
+let solve1 keys =
+  List.collect (fun n -> permutations n keys) [1..3]
+  |> map (fun keys -> steps keys 0)
+  |> distinct
+  |> sum
 
 let nextStates knownStates state keys =
   monad {
@@ -85,7 +85,7 @@ let nextStates knownStates state keys =
   } |> List.choose id
 
 let solve2 keys =
-  let rec loop knownStates =
+  let rec go knownStates =
     let newStates =
       knownStates
       |> Set.toList
@@ -95,8 +95,8 @@ let solve2 keys =
 
     if List.isEmpty newStates
     then knownStates |> Set.toList |> sum 
-    else loop (newStates |> Set.ofList |> Set.union knownStates)
+    else go (newStates |> Set.ofList |> Set.union knownStates)
 
-  loop (Set.singleton 0)
+  go (Set.singleton 0)
 
 let day = Day.make 5 (parse >> solve1) (parse >> solve2)
