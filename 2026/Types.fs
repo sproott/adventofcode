@@ -1,7 +1,7 @@
 [<AutoOpen>]
 module Types
 
-type Solve = string list -> int
+type Solve = string -> int
 
 type Day = {
   Number: int

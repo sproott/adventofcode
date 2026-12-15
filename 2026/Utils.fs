@@ -2,6 +2,8 @@
 module Utils
 
 open System
+open FSharpPlus
+open XParsec.FSharpPlus
 
 module Int32 =
   let tryParse (str: string) =
@@ -18,8 +20,17 @@ module List =
 
 let uncurry f (a, b) = f a b
 
+let lines (input: string) =
+  input.Split '\n' |> Array.filter (fun s -> s <> "") |> Array.toList
+
 module Function =
   let trace fn v =
     let result = fn v
     printfn "%A: %A" v result
     result
+
+module Parser =
+  let parse (p: StringParser<'a>) (input: string) : 'a =
+    match Parser.run (p <* Parser.spaces <* Parser.eof) input with
+    | Ok value -> value
+    | Error e -> failwith (Parser.format input e)

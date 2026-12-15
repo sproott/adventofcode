@@ -2,9 +2,9 @@
 open System
 open FSharpPlus
 
-let lines file =
+let readInput file =
   if IO.File.Exists file then
-    IO.File.ReadAllText file |> _.Split( '\n') |> Array.filter (fun s -> s <> "") |> Array.toList |> Some
+    IO.File.ReadAllText file |> Some
   else 
     None
 
@@ -44,9 +44,9 @@ let main (argv: string array) : int =
       |> Result.bind (Day.solve part >> Option.toResultWith (sprintf "Part: part %i not available" (Part.number part)))
 
     let inputFile = sprintf "data/day%i/input.txt" day
-    let! inputLines = inputFile |> lines |> Option.toResultWith (sprintf "Input file: %s not found" inputFile)
+    let! input = inputFile |> readInput |> Option.toResultWith (sprintf "Input file: %s not found" inputFile)
 
-    inputLines |> solveDay |> printfn "%i"
+    input |> solveDay |> printfn "%i"
 
     return ()
   }

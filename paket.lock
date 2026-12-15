@@ -1,0 +1,14 @@
+GENERATE-LOAD-SCRIPTS: ON
+STORAGE: NONE
+RESTRICTION: == net11.0
+NUGET
+  remote: https://api.nuget.org/v3/index.json
+    Expecto (11.1.1)
+      FSharp.Core (>= 7.0.200)
+      Mono.Cecil (>= 0.11.6 < 1.0)
+    FSharp.Core (10.1.405)
+    FSharpPlus (1.9.1)
+      FSharp.Core (>= 6.0.6)
+    Mono.Cecil (0.11.6)
+    XParsec (1.0)
+      FSharp.Core (>= 8.0.300)

@@ -44,4 +44,4 @@ let solve2 =
   )
   >> totalDistance
 
-let day = Day.make 2 (parse >> solve1) (parse >> solve2)
+let day = Day.make 2 (lines >> parse >> solve1) (lines >> parse >> solve2)

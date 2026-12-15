@@ -99,4 +99,4 @@ let solve2 keys =
 
   go (Set.singleton 0)
 
-let day = Day.make 5 (parse >> solve1) (parse >> solve2)
+let day = Day.make 5 (lines >> parse >> solve1) (lines >> parse >> solve2)

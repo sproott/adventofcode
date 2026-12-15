@@ -2,7 +2,7 @@ run day part:
   dotnet run -- {{day}} {{part}}
 
 repl:
-  [ -e .paket/load/main.group.fsx ] || dotnet paket generate-load-scripts
+  [ -e ../.paket/load/main.group.fsx ] || (cd .. && dotnet paket generate-load-scripts)
   dotnet fsi --use:repl.fsx
 
 new $day:
@@ -19,7 +19,7 @@ new $day:
   cat > "$file" <<EOF
   module Day$day
 
-  let parse lines = failwith "TODO"
+  let parse input = failwith "TODO"
 
   let solve1 input = failwith "TODO"
 
