@@ -2,3 +2,6 @@
 paket-files/
 bin/
 obj/
+
+.env
+input.txt

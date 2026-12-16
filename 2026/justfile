@@ -1,3 +1,5 @@
+set dotenv-load
+
 run day part:
   dotnet run -- {{day}} {{part}}
 
@@ -5,15 +7,23 @@ repl:
   [ -e ../.paket/load/main.group.fsx ] || (cd .. && dotnet paket generate-load-scripts)
   dotnet fsi --use:repl.fsx
 
-new $day:
+download $day:
   #!/usr/bin/env bash
   set -euo pipefail
   [[ $day =~ ^[0-9]+$ ]] || { echo "Not a day number: $day" >&2; exit 1; }
-  file="Day$day.fs"
   input="data/day$day/input.txt"
+  [[ ! -s $input ]] || { echo "Already downloaded: $input"; exit 0; }
+  : "${AOC_SESSION:?Put AOC_SESSION=<adventofcode.com session cookie> in .env}"
+  # the cookie goes through stdin so it stays out of the process list
+  printf 'Cookie: session=%s\n' "$AOC_SESSION" \
+    | curl -fsS --create-dirs --remove-on-error -A aoc-justfile -H @- -o "$input" "https://adventofcode.com/2026/day/$day/input"
+
+new $day: (download day)
+  #!/usr/bin/env bash
+  set -euo pipefail
+  file="Day$day.fs"
   exists() { echo "Already exists: $1" >&2; exit 1; }
   [[ ! -e $file ]] || exists "$file"
-  [[ ! -e $input ]] || exists "$input"
   ! grep -q "\"$file\"" AOC2026.fsproj || exists "$file in AOC2026.fsproj"
   ! grep -q "Day$day\.day" Program.fs || exists "Day$day.day in Program.fs"
   cat > "$file" <<EOF
@@ -27,5 +37,3 @@ new $day:
   EOF
   sed -i "/<Compile Include=\"Program.fs\"/i\    <Compile Include=\"$file\" />" AOC2026.fsproj
   sed -i "/^  \] |> List.map/i\    Day$day.day" Program.fs
-  mkdir -p "data/day$day"
-  touch "$input"
