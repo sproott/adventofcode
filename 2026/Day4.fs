@@ -62,4 +62,4 @@ let solve1 = map solveBarcode >> sum
 
 let solve2 = List.concat >> solveBarcode
 
-let day = Day.make 4 (lines >> parse >> solve1) (lines >> parse >> solve2)
+let day = Day.make 4 (lines >> parse >> solve1 >> string) (lines >> parse >> solve2 >> string)

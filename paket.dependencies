@@ -7,3 +7,4 @@ nuget FSharp.Core ~> 10.0
 nuget FSharpPlus ~> 1.9.1
 nuget XParsec 1.0.0
 nuget Expecto
+nuget FSharpx.Collections

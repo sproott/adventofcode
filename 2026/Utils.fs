@@ -34,3 +34,5 @@ module Parser =
     match Parser.run (p <* Parser.spaces <* Parser.eof) input with
     | Ok value -> value
     | Error e -> failwith (Parser.format input e)
+
+  let linesOf p = p |> Parser.sepBy (Parser.pchar '\n') |> map Seq.toList

@@ -154,13 +154,15 @@ module Parser =
 
   let many1 (Parser p) = Parser (Combinators.many1 p)
 
-  let sepBy (Parser p) (Parser separator) = Parser (Combinators.sepBy p separator)
+  let private dropSeparators (struct (items, _)) = items
 
-  let sepBy1 (Parser p) (Parser separator) = Parser (Combinators.sepBy1 p separator)
+  let sepBy (Parser separator) (Parser p) = Parser (Combinators.(|>>) (Combinators.sepBy p separator) dropSeparators)
 
-  let sepEndBy (Parser p) (Parser separator) = Parser (Combinators.sepEndBy p separator)
+  let sepBy1 (Parser separator) (Parser p) = Parser (Combinators.(|>>) (Combinators.sepBy1 p separator) dropSeparators)
 
-  let manyTill (Parser p) (Parser terminator) = Parser (Combinators.manyTill p terminator)
+  let sepEndBy (Parser separator) (Parser p) = Parser (Combinators.(|>>) (Combinators.sepEndBy p separator) dropSeparators)
+
+  let manyTill (Parser terminator) (Parser p) = Parser (Combinators.manyTill p terminator)
 
   let skipMany (Parser p) = Parser (Combinators.skipMany p)
 
@@ -174,7 +176,7 @@ module Parser =
 
   let notFollowedBy (Parser p) = Parser (Combinators.notFollowedBy p)
 
-  let chainl1 (Parser p) (Parser operator) = Parser (Combinators.chainl1 p operator)
+  let chainl1 (Parser operator) (Parser p) = Parser (Combinators.chainl1 p operator)
 
   // ---- Labels ----
 

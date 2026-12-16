@@ -825,31 +825,32 @@ let repetitionStructureLabels =
   let ab = Parser.pchar 'a' *> Parser.pchar 'b'
   let abOriginal = XParsec.Combinators.(>>.) (XParsec.CharParsers.pchar 'a') (XParsec.CharParsers.pchar 'b')
   let comma, commaOriginal = Parser.pchar ',', XParsec.CharParsers.pchar ','
+  let itemsOnly original = XParsec.Combinators.(|>>) original (fun struct (items, _) -> items)
 
   testList "Subset: repetition, structure, labels" [
     matchesOriginal "many" (Parser.many ab) (XParsec.Combinators.many abOriginal) [ "abab"; ""; "abac" ] []
     matchesOriginal "many1" (Parser.many1 ab) (XParsec.Combinators.many1 abOriginal) [ "abab"; "abac" ] [ "x" ]
     matchesOriginal
       "sepBy"
-      (Parser.sepBy Parser.digit comma)
-      (XParsec.Combinators.sepBy XParsec.CharParsers.digit commaOriginal)
+      (Parser.digit |> Parser.sepBy comma)
+      (itemsOnly (XParsec.Combinators.sepBy XParsec.CharParsers.digit commaOriginal))
       [ "1,2,3"; ""; "1,x" ]
       []
     matchesOriginal
       "sepBy1"
-      (Parser.sepBy1 Parser.digit comma)
-      (XParsec.Combinators.sepBy1 XParsec.CharParsers.digit commaOriginal)
+      (Parser.digit |> Parser.sepBy1 comma)
+      (itemsOnly (XParsec.Combinators.sepBy1 XParsec.CharParsers.digit commaOriginal))
       [ "1,2" ]
       [ "x" ]
     matchesOriginal
       "sepEndBy"
-      (Parser.sepEndBy Parser.digit comma)
-      (XParsec.Combinators.sepEndBy XParsec.CharParsers.digit commaOriginal)
+      (Parser.digit |> Parser.sepEndBy comma)
+      (itemsOnly (XParsec.Combinators.sepEndBy XParsec.CharParsers.digit commaOriginal))
       [ "1,2,"; "1,2" ]
       []
     matchesOriginal
       "manyTill"
-      (Parser.manyTill ab (Parser.pchar '.'))
+      (ab |> Parser.manyTill (Parser.pchar '.'))
       (XParsec.Combinators.manyTill abOriginal (XParsec.CharParsers.pchar '.'))
       [ "abab."; "." ]
       [ "aba."; "ab" ]
@@ -870,7 +871,7 @@ let repetitionStructureLabels =
       [ "7" ]
     matchesOriginal
       "chainl1"
-      (Parser.chainl1 (map toDigit Parser.digit) (Parser.pchar '-' *> result (-)))
+      (map toDigit Parser.digit |> Parser.chainl1 (Parser.pchar '-' *> result (-)))
       (XParsec.Combinators.chainl1
         (XParsec.Combinators.(|>>) XParsec.CharParsers.digit toDigit)
         (XParsec.Combinators.(>>%) (XParsec.CharParsers.pchar '-') (-)))
