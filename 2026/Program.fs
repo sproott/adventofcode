@@ -39,12 +39,20 @@ let main (argv: string array) : int =
           }
         | _ -> Error "Usage: dotnet run -- <day> <part>"
 
-    let! solveDay =
+    let! day =
       Map.tryFind day days
       |> Option.toResultWith (sprintf "Day: unknown day %i" day)
-      |> Result.bind (Day.solve part >> Option.toResultWith (sprintf "Part: part %i not available" (Part.number part)))
 
-    let inputFile = sprintf "data/day%i/input.txt" day
+    let! solveDay =
+      day
+      |> Day.solve part
+      |> Option.toResultWith (sprintf "Part: part %i not available" (Part.number part))
+
+    day.Playground |> Option.iter (fun playground ->
+      playground ()
+      printfn "----------")
+
+    let inputFile = sprintf "data/day%i/input.txt" (Day.number day)
     let! input = inputFile |> readInput |> Option.toResultWith (sprintf "Input file: %s not found" inputFile)
 
     input |> solveDay |> printfn "%s"
