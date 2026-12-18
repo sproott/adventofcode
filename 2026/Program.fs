@@ -17,6 +17,7 @@ let days =
     Day5.day
     Day6.day
     Day7.day
+    Day8.day
   ] |> List.map (fun day -> Day.number day, day) |> Map.ofList
 
 [<EntryPoint>]

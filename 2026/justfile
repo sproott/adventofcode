@@ -29,6 +29,8 @@ new $day: (download day)
   cat > "$file" <<EOF
   module Day$day
 
+  open XParsec.FSharpPlus
+
   let parser: StringParser<TODO> = failwith "TODO"
 
   let solve1 input = failwith "TODO"
