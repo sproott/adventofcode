@@ -16,6 +16,7 @@ let days =
     Day4.day
     Day5.day
     Day6.day
+    Day7.day
   ] |> List.map (fun day -> Day.number day, day) |> Map.ofList
 
 [<EntryPoint>]
@@ -48,12 +49,12 @@ let main (argv: string array) : int =
       |> Day.solve part
       |> Option.toResultWith (sprintf "Part: part %i not available" (Part.number part))
 
-    day.Playground |> Option.iter (fun playground ->
-      playground ()
-      printfn "----------")
-
     let inputFile = sprintf "data/day%i/input.txt" (Day.number day)
     let! input = inputFile |> readInput |> Option.toResultWith (sprintf "Input file: %s not found" inputFile)
+
+    day.Playground |> Option.iter (fun playground ->
+      playground input
+      printfn "----------")
 
     input |> solveDay |> printfn "%s"
 

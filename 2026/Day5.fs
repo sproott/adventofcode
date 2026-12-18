@@ -60,17 +60,8 @@ let parse =
   >> Option.get
   >> Seq.toList
 
-let rec permutations n xs =
-    if n = 0 then
-      [[]]
-    else
-      monad {
-        let! rest = permutations (n - 1) xs
-        return! xs |> List.map (fun x -> x :: rest)
-      }
-
 let solve1 keys =
-  List.collect (fun n -> permutations n keys) [1..3]
+  List.collect (fun n -> List.permutations n keys) [1..3]
   |> map (fun keys -> steps keys 0)
   |> distinct
   |> sum

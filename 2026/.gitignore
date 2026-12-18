@@ -41,3 +41,6 @@ msbuild.wrn
 # Paket dependency manager
 .paket/
 paket-files/
+
+# Data files
+data/

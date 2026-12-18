@@ -29,11 +29,11 @@ new $day: (download day)
   cat > "$file" <<EOF
   module Day$day
 
-  let parse input = failwith "TODO"
+  let parser: StringParser<TODO> = failwith "TODO"
 
   let solve1 input = failwith "TODO"
 
-  let day = Day.make1 $day (parse >> solve1)
+  let day = Day.make1 $day (Parser.parse parser >> solve1)
   EOF
   sed -i "/<Compile Include=\"Program.fs\"/i\    <Compile Include=\"$file\" />" AOC2026.fsproj
   sed -i "/^  \] |> List.map/i\    Day$day.day" Program.fs

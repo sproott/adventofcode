@@ -22,11 +22,6 @@ type Connections = Connections of Map<Light, Light list>
 
 type Distance = Distance of int
 
-type Point = {
-  X: int
-  Y: int
-}
-
 type Matrix = {
   A: int
   B: int
@@ -55,25 +50,12 @@ module Matrix =
       (m1.C * m2.A + m1.D * m2.C)
       (m1.C * m2.B + m1.D * m2.D)
 
-module Point =
-  let create x y = {
-    X = x
-    Y = y
-  }
+module Vector =
+  let transform m (v: Vector) : Vector = Vec2.create (m.A * v.X + m.B * v.Y) (m.C * v.X + m.D * v.Y)
 
-  let combine f p1 p2 = create (f p1.X p2.X) (f p1.Y p2.Y)
-
-  let vectorTo = combine (-)
-
-  let plus = combine (+)
-
-  let transform m p = create (m.A * p.X + m.B * p.Y) (m.C * p.X + m.D * p.Y)
-
-  let toString p = sprintf "%i,%i" p.X p.Y
-
-type Known = {
-  Ours: Point
-  Target: Point
+type Known<'a> = {
+  Ours: 'a
+  Target: 'a
 }
 
 module Known =
@@ -182,7 +164,7 @@ let walkEdge border corners topLeftCorner neighbor =
 let walkGrid edge connections =
   let edgeCoordinates =
     edge
-    |> List.mapi (fun i l -> l, Point.create 0 i)
+    |> List.mapi (fun i l -> l, Vec2.create 0 i)
     |> Map.ofList
 
   let rec goRow currentX previousRow acc =
@@ -195,7 +177,7 @@ let walkGrid edge connections =
 
         nextLight,
         match nextLight with
-        | Some nextLight -> Map.add nextLight (Point.create currentX i) acc
+        | Some nextLight -> Map.add nextLight (Vec2.create currentX i) acc
         | None -> acc
       ) acc
 
@@ -216,7 +198,7 @@ let possibleTransforms = monad {
 }
 
 let fitsTransform kv t =
-  let transformed = kv.Ours |> Point.transform t
+  let transformed = kv.Ours |> Vector.transform t
   transformed = kv.Target
 
 let align kp1 kp2 kp3 p =
@@ -227,11 +209,9 @@ let align kp1 kp2 kp3 p =
     possibleTransforms
     |> List.find (fun t -> fitsTransform kv1 t && fitsTransform kv2 t)
 
-  let shift = kp1.Ours |> Point.transform transform |> Point.vectorTo kp1.Target
+  let offset = kp1.Ours |> Point.vectorTo p |> Vector.transform transform
 
-  p
-  |> Point.transform transform
-  |> Point.plus shift
+  kp1.Target |> Point.shift offset
 
 let solve2 (kp1, kp2, kp3) connections =
   let corners = Connections.corners connections
@@ -256,9 +236,9 @@ let solve2 (kp1, kp2, kp3) connections =
 let day = Day.make 6 (Parser.parse parser >> solve1 >> string) (
   Parser.parse parser 
   >> solve2 (
-    (Light 1, Point.create 47 30),
-    (Light 2, Point.create 29 59),
-    (Light 3, Point.create 56 35)
+    (Light 1, Vec2.create 47 30),
+    (Light 2, Vec2.create 29 59),
+    (Light 3, Vec2.create 56 35)
   )
-  >> Point.toString
+  >> Vec2.format
 )

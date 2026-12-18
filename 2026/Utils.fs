@@ -18,6 +18,23 @@ module List =
         xs
         (Some [])
 
+  let rec permutations n xs =
+      if n = 0 then
+        [[]]
+      else
+        monad {
+          let! rest = permutations (n - 1) xs
+          return! xs |> List.map (fun x -> x :: rest)
+        }
+
+  let rec private insertions x = function
+    | [] -> [ [ x ] ]
+    | y :: ys as l -> (x :: l) :: List.map (fun r -> y :: r) (insertions x ys)
+
+  let rec shuffles = function
+    | [] -> [ [] ]
+    | x :: xs -> shuffles xs |> List.collect (insertions x)
+
 let uncurry f (a, b) = f a b
 
 let lines (input: string) =
